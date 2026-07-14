@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../PeregriNation.Business/PeregriNation.Business.csproj" />
+  <Project Path="../PeregriNation.DataAccess/PeregriNation.DataAccess.csproj" />
+  <Project Path="../PeregriNation.DTO/PeregriNation.DTO.csproj" />
+  <Project Path="../PeregriNation.Entities/PeregriNation.Entities.csproj" />
+  <Project Path="PeregriNation.Web.csproj" />
+</Solution>
