@@ -1,0 +1,1276 @@
+﻿@{
+    ViewData["Title"] = "PeregriNation - Explore the World";
+}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f5f5;
+    }
+
+    .main-container {
+        display: flex;
+        height: calc(100vh - 60px);
+        gap: 0;
+    }
+
+    .sidebar {
+        width: 300px;
+        background: #2c3e50;
+        color: white;
+        overflow-y: auto;
+        padding: 20px;
+        position: relative;
+    }
+
+    .sidebar-header {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: #e74c3c;
+    }
+
+    .auth-status {
+        background: #34495e;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+
+    .auth-status a {
+        color: #3498db;
+        text-decoration: none;
+        font-size: 14px;
+        padding: 10px 0;
+        display: block;
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+
+    .auth-status a:hover {
+        color: #e74c3c;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        margin-bottom: 30px;
+    }
+
+    .sidebar-menu li {
+        margin: 15px 0;
+    }
+
+    .sidebar-menu a {
+        color: white;
+        text-decoration: none;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+    }
+
+    .sidebar-menu a:hover {
+        background: #34495e;
+        color: #e74c3c;
+    }
+
+    .sidebar-footer {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+    }
+
+    .currency-section {
+        margin-bottom: 15px;
+        background: #34495e;
+        padding: 15px;
+        border-radius: 5px;
+    }
+
+    .currency-section input,
+    .currency-section select {
+        width: 100%;
+        padding: 8px;
+        margin: 5px 0;
+        border: none;
+        border-radius: 3px;
+        font-size: 14px;
+    }
+
+    .currency-section button {
+        width: 100%;
+        padding: 8px;
+        background: #e74c3c;
+        color: white;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 5px;
+    }
+
+    .currency-section button:hover {
+        background: #c0392b;
+    }
+
+    .admin-btn, .hide-sidebar-btn {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .admin-btn:hover {
+        background: #2980b9;
+    }
+
+    .hide-sidebar-btn {
+        background: #95a5a6;
+    }
+
+    .hide-sidebar-btn:hover {
+        background: #7f8c8d;
+    }
+
+    .content {
+        flex: 1;
+        display: flex;
+        gap: 0;
+    }
+
+    .left-panel {
+        width: 40%;
+        background: white;
+        overflow-y: auto;
+        padding: 30px;
+        border-right: 1px solid #ddd;
+    }
+
+    .right-panel {
+        width: 60%;
+        background: white;
+        position: relative;
+    }
+
+    .selection-section {
+        margin-bottom: 30px;
+    }
+
+    .selection-section label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #2c3e50;
+    }
+
+    .selection-section select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #bdc3c7;
+        border-radius: 5px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .city-header {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        background: #f0f0f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        background-size: cover;
+        background-position: center;
+    }
+
+    .city-info {
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 20px;
+    }
+
+    .city-name {
+        font-size: 32px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .city-country {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+    .explore-section {
+        margin-bottom: 30px;
+    }
+
+    .explore-title {
+        font-size: 20px;
+        font-weight: bold;
+        color: #e74c3c;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #e74c3c;
+        padding-bottom: 10px;
+    }
+
+    .horizontal-scroll {
+        display: flex;
+        gap: 15px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+
+    .scroll-item {
+        flex: 0 0 200px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: transform 0.3s ease;
+    }
+
+    .scroll-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .scroll-item-image {
+        width: 100%;
+        height: 120px;
+        object-fit: cover;
+        background: #e0e0e0;
+    }
+
+    .scroll-item-info {
+        padding: 15px;
+    }
+
+    .scroll-item-name {
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 5px;
+        color: #2c3e50;
+    }
+
+    .scroll-item-type {
+        font-size: 12px;
+        color: #7f8c8d;
+    }
+
+    #map {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    .loading {
+        text-align: center;
+        padding: 20px;
+        color: #7f8c8d;
+    }
+
+    .error {
+        background: #e74c3c;
+        color: white;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+    }
+
+    .success {
+        background: #27ae60;
+        color: white;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="main-container">
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">PeregriNation Seyahat</div>
+
+        <!-- Auth Status -->
+        <div class="auth-status">
+            <a href="#login" id="authLink" onclick="showLoginRegister()">🔐 Giriş Yap / Kayıt Ol</a>
+            <div id="userProfile" style="display:none;">
+                <div id="userName" style="font-weight: bold; margin: 10px 0;"></div>
+                <button onclick="logout()" style="width: 100%; padding: 8px; background: #e74c3c; color: white; border: none; border-radius: 4px; cursor: pointer;">Çıkış Yap</button>
+            </div>
+        </div>
+
+        <ul class="sidebar-menu">
+            <li><a href="#travel" id="travelLink">✈️ Seyahat</a></li>
+            <li><a href="#blog" onclick="showModule('blog')">📝Blog</a></li>
+            <li><a href="#messages" onclick="showModule('messages')">💬 Mesajlar</a></li>
+            <li><a href="#support">🆘 Destek</a></li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <!-- Currency Converter -->
+            <div class="currency-section">
+                <label style="color: #ecf0f1; font-size: 12px;">Döviz Çevirimi</label>
+                <input type="number" id="currencyAmount" placeholder="Tutar" value="1">
+                <select id="currencyFrom">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="TRY">TRY</option>
+                </select>
+                <select id="currencyTo">
+                    <option value="TRY">TRY</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                </select>
+                <button onclick="convertCurrency()">Çevir</button>
+                <div id="currencyResult" style="color: #f39c12; margin-top: 10px; text-align: center;"></div>
+            </div>
+
+            <!-- Admin & Hide Sidebar -->
+            <button class="admin-btn" onclick="goToAdmin()">Admin Panel</button>
+            <button class="hide-sidebar-btn" onclick="toggleSidebar()">📥 Barı Gizle</button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content">
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <div id="selectionSection">
+                <div class="selection-section">
+                    <label>Ülke Seç</label>
+                    <select id="countrySelect" onchange="loadCities()">
+                        <option value="">Lütfen bir ülke seçin...</option>
+                    </select>
+                </div>
+
+                <div class="selection-section">
+                    <label>Şehir Seç</label>
+                    <select id="citySelect" onchange="loadCityDetails()">
+                        <option value="">Lütfen bir şehir seçin...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="cityContent" style="display: none;">
+                <!-- City Header with Image -->
+                <div class="city-header" id="cityHeader">
+                    <div class="city-info">
+                        <div class="city-name" id="cityName">-</div>
+                        <div class="city-country" id="cityCountry">-</div>
+                    </div>
+                </div>
+
+                <!-- Attractions Section -->
+                <div class="explore-section">
+                    <div class="explore-title">Gezilecek Yerler</div>
+                    <div class="horizontal-scroll" id="attractionsList">
+                        <div class="loading">Yükleniyor...</div>
+                    </div>
+                </div>
+
+                <!-- Hotels Section -->
+                <div class="explore-section">
+                    <div class="explore-title">Oteller</div>
+                    <div class="horizontal-scroll" id="hotelsList">
+                        <div class="loading">Yükleniyor...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN PANEL -->
+            <div id="adminContent" style="display: none;">
+                <div style="background: #34495e; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <h3 style="margin: 0 0 15px 0; color: #f39c12;"> Basit Admin Paneli</h3>
+
+                    <div style="margin-bottom: 15px;">
+                        <h4 style="font-size: 14px; margin-bottom: 10px; color: #ecf0f1;">Veri İçe Aktarma</h4>
+
+                        <button onclick="importCountries()" style="width: 100%; padding: 8px; margin-bottom: 8px; background: #3498db; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">
+                            Ülkeleri İçe Aktar
+                        </button>
+
+                        <button onclick="showCityImportForm()" style="width: 100%; padding: 8px; margin-bottom: 8px; background: #3498db; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">
+                            Şehirleri Ülke Seçip İçe Aktar
+                        </button>
+
+                        <button onclick="showAttractionImportForm()" style="width: 100%; padding: 8px; margin-bottom: 8px; background: #3498db; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">
+                            Seçenekleri İçe Aktar
+                        </button>
+                        <button onclick="importAllCities()" style="width: 100%; padding: 8px; margin-bottom: 8px; background: #3498db; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">
+                            Şehirlerin Tamamını İçe Aktar
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #555;">
+                        <button onclick="backToTravel()" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">
+                            ← Geri Dön
+                        </button>
+                    </div>
+
+                    <!-- Status Messages -->
+                    <div id="adminStatus" style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 3px; min-height: 40px; font-size: 12px; color: #ecf0f1;"></div>
+                </div>
+
+                <!-- City Selection for Import -->
+                <div id="cityImportForm" style="display: none; background: #ecf0f1; padding: 15px; border-radius: 5px; margin-top: 15px;">
+                    <label style="font-weight: bold; color: #2c3e50;">Ülke Seç (Şehir İçe Aktar):</label>
+                    <select id="countryForCities" style="width: 100%; padding: 8px; margin-top: 8px; margin-bottom: 8px; border: 1px solid #bdc3c7; border-radius: 3px;">
+                        <option value="">Ülke Seçin...</option>
+                    </select>
+                    <button onclick="importCities()" style="width: 100%; padding: 8px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold; margin-bottom: 8px;">
+                        Şehirleri İçe Aktar
+                    </button>
+                    <button onclick="closeCityImportForm()" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">
+                        İptal
+                    </button>
+                </div>
+
+                <!-- City Selection for Attractions -->
+                <div id="attractionImportForm" style="display: none; background: #ecf0f1; padding: 15px; border-radius: 5px; margin-top: 15px;">
+                    <label style="font-weight: bold; color: #2c3e50;">Şehir Seç (Seçenekleri İçe Aktar):</label>
+                    <select id="cityForAttractions" style="width: 100%; padding: 8px; margin-top: 8px; margin-bottom: 8px; border: 1px solid #bdc3c7; border-radius: 3px;">
+                        <option value="">Şehir Seçin...</option>
+                    </select>
+                    <button onclick="importAttractions()" style="width: 100%; padding: 8px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold; margin-bottom: 8px;">
+                        Seçenekleri İçe Aktar
+                    </button>
+                    <button onclick="closeAttractionImportForm()" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">
+                        İptal
+                    </button>
+                </div>
+            </div>
+
+            <!-- LOGIN MODULE -->
+            <div id="loginContent" style="display: none;">
+                <div style="background: #34495e; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <h3 style="margin: 0 0 15px 0; color: #f39c12;">Giriş Yap</h3>
+                    <form style="display: flex; flex-direction: column; gap: 10px
+                        <input type="email" id="loginEmail" placeholder="E-posta" style="padding: 8px; border: none; border-radius: 3px;">
+                        <input type="password" id="loginPassword" placeholder="Şifre" style="padding: 8px; border: none; border-radius: 3px;">
+                        <button type="button" onclick="loginUser()" style="width: 100%; padding: 10px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">Kayıt Ol</button>
+                        <button type="button" onclick="showModule('travel')" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">Geri Dön</button>
+                    </form>
+                    <div id="registerMessage" style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 3px; min-height: 20px; font-size: 12px;"></div>
+                </div>
+            </div>
+            <!-- REGISTER MODULE -->
+            <div id="registerContent" style="display: none;">
+                <div style="background: #34495e; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <h3 style="margin: 0 0 15px 0; color: #f39c12;">Kayıt Ol</h3>
+                    <form style="display: flex; flex-direction: column; gap: 10px;">
+                        <input type="text" id="regName" placeholder="Ad Soyad" style="padding: 8px; border: none; border-radius: 3px;">
+                        <input type="email" id="regEmail" placeholder="E-posta" style="padding: 8px; border: none; border-radius: 3px;">
+                        <input type="password" id="regPassword" placeholder="Şifre" style="padding: 8px; border: none; border-radius: 3px;">
+                        <input type="password" id="regPasswordConfirm" placeholder="Şifre Tekrar" style="padding: 8px; border: none; border-radius: 3px;">
+                        <button type="button" onclick="registerUser()" style="width: 100%; padding: 10px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">Kayıt Ol</button>
+                        <button type="button" onclick="showModule('travel')" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">Geri Dön</button>
+                    </form>
+                    <div id="registerMessage" style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 3px; min-height: 20px; font-size: 12px;"></div>
+                </div>
+            </div>
+
+            <!-- BLOG MODULE -->
+            <div id="blogContent" style="display: none;">
+                <div style="background: #34495e; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <h3 style="margin: 0 0 15px 0; color: #f39c12;">Blog</h3>
+
+                    <!-- Blog Posts List -->
+                    <div id="blogPostsList" style="margin-bottom: 15px;">
+                        <h4 style="font-size: 14px; margin-bottom: 10px; color: #ecf0f1;">Son Yazılar</h4>
+                        <div id="postsContainer" style="max-height: 300px; overflow-y: auto; margin-bottom: 10px;"></div>
+                    </div>
+
+                    <!-- New Post Form (Only for Logged In) -->
+                    <div id="newPostForm" style="display: none; background: #2c3e50; padding: 10px; border-radius: 3px; margin-top: 10px;">
+                        <h4 style="font-size: 14px; margin-bottom: 10px; color: #ecf0f1;">Yeni Yazı Yaz</h4>
+                        <input type="text" id="postTitle" placeholder="Başlık" style="width: 100%; padding: 8px; margin-bottom: 8px; border: none; border-radius: 3px;">
+                        <textarea id="postContent" placeholder="İçerik" style="width: 100%; padding: 8px; margin-bottom: 8px; border: none; border-radius: 3px; min-height: 100px;"></textarea>
+                        <button type="button" onclick="createBlogPost()" style="width: 100%; padding: 8px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold; margin-bottom: 5px;">Yayınla</button>
+                        <button type="button" onclick="showModule('travel')" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">Geri Dön</button>
+                    </div>
+
+                    <button type="button" onclick="showModule('travel')" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">Geri Dön</button>
+                </div>
+            </div>
+
+            <!-- MESSAGING MODULE -->
+            <div id="messagingContent" style="display: none;">
+                <div style="background: #34495e; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <h3 style="margin: 0 0 15px 0; color: #f39c12;">Mesajlar</h3>
+
+                    <!-- Inbox -->
+                    <div id="messagingInbox" style="margin-bottom: 15px;">
+                        <h4 style="font-size: 14px; margin-bottom: 10px; color: #ecf0f1;">Gelen Kutusu</h4>
+                        <div id="inboxContainer" style="max-height: 300px; overflow-y: auto; margin-bottom: 10px;"></div>
+                    </div>
+
+                    <!-- New Message Form -->
+                    <div id="newMessageForm" style="display: none; background: #2c3e50; padding: 10px; border-radius: 3px; margin-top: 10px;">
+                        <h4 style="font-size: 14px; margin-bottom: 10px; color: #ecf0f1;">Yeni Mesaj Gönder</h4>
+                        <input type="text" id="msgRecipient" placeholder="Alıcı Kullanıcı Adı" style="width: 100%; padding: 8px; margin-bottom: 8px; border: none; border-radius: 3px;">
+                        <input type="text" id="msgSubject" placeholder="Konu" style="width: 100%; padding: 8px; margin-bottom: 8px; border: none; border-radius: 3px;">
+                        <textarea id="msgContent" placeholder="Mesaj" style="width: 100%; padding: 8px; margin-bottom: 8px; border: none; border-radius: 3px; min-height: 100px;"></textarea>
+                        <button type="button" onclick="sendMessage()" style="width: 100%; padding: 8px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold; margin-bottom: 5px;">Gönder</button>
+                        <button type="button" onclick="showModule('travel')" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">Geri Dön</button>
+                    </div>
+
+                    <button type="button" onclick="showModule('travel')" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">Geri Dön</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL - MAP -->
+        <div class="right-panel">
+            <div id="map"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA4fmlqHR-rl6lsQT72ohj9fF4Dwreoxy4"></script>
+<script>
+    let map;
+    let attractions = [];
+    let hotels = [];
+    let currentCity = null;
+    let currentCountry = null;
+    let currentUser = null;
+    let authToken = null;
+
+    // Initialize Page
+    window.addEventListener('DOMContentLoaded', () => {
+        loadAuthState();
+        loadCountries();
+        initMap();
+    });
+
+    // Auth State Management
+    function loadAuthState() {
+        authToken = localStorage.getItem('authToken');
+        if (authToken) {
+            fetchCurrentUser();
+        } else {
+            updateAuthUI(false);
+        }
+    }
+
+    async function fetchCurrentUser() {
+        try {
+            const response = await fetch('/api/auth/me', {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            if (response.ok) {
+                currentUser = await response.json();
+                updateAuthUI(true);
+            } else {
+                localStorage.removeItem('authToken');
+                updateAuthUI(false);
+            }
+        } catch (error) {
+            console.error('Error fetching current user:', error);
+        }
+    }
+
+    function updateAuthUI(isLoggedIn) {
+        const authLink = document.getElementById('authLink');
+        const userProfile = document.getElementById('userProfile');
+        const userName = document.getElementById('userName');
+        const newPostForm = document.getElementById('newPostForm');
+        const newMessageForm = document.getElementById('newMessageForm');
+
+        if (isLoggedIn && currentUser) {
+            authLink.style.display = 'none';
+            userProfile.style.display = 'block';
+            userName.textContent = `${currentUser.email}`;
+            if (newPostForm) newPostForm.style.display = 'block';
+            if (newMessageForm) newMessageForm.style.display = 'block';
+        } else {
+            authLink.style.display = 'block';
+            userProfile.style.display = 'none';
+            if (newPostForm) newPostForm.style.display = 'none';
+            if (newMessageForm) newMessageForm.style.display = 'none';
+        }
+    }
+
+    // Module Switching
+    function showModule(moduleName) {
+        document.getElementById('selectionSection').style.display = moduleName === 'travel' ? 'block' : 'none';
+        document.getElementById('cityContent').style.display = moduleName === 'travel' ? 'block' : 'none';
+        document.getElementById('adminContent').style.display = moduleName === 'admin' ? 'block' : 'none';
+        document.getElementById('registerContent').style.display = moduleName === 'register' ? 'block' : 'none';
+        document.getElementById('blogContent').style.display = moduleName === 'blog' ? 'block' : 'none';
+        document.getElementById('messagingContent').style.display = moduleName === 'messaging' ? 'block' : 'none';
+
+        if (moduleName === 'blog') loadBlogPosts();
+        if (moduleName === 'messaging') loadMessages();
+    }
+
+    function showLoginRegister() {
+        showModule('register');
+    }
+
+    function goToAdmin() {
+        document.getElementById('selectionSection').style.display = 'none';
+        document.getElementById('cityContent').style.display = 'none';
+        document.getElementById('adminContent').style.display = 'block';
+    }
+
+    function backToTravel() {
+        showModule('travel');
+    }
+
+    async function loginUser() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        try {
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            if (response.ok) {
+                const data = await response.json();
+                localStorage.setItem('authToken', data.token);
+                authToken = data.token;
+                await fetchCurrentUser();
+                showModule('travel');
+            } else {
+                alert('Giriş başarısız. Lütfen bilgilerinizi kontrol edin.');
+            }
+        } catch (error) {
+            console.error('Error during login:', error);
+        }
+    }
+
+    // Auth Functions
+    async function registerUser() {
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+        const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+        const messageDiv = document.getElementById('registerMessage');
+
+        if (password !== passwordConfirm) {
+            messageDiv.textContent = 'Şifreler eşleşmiyor!';
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password })
+            });
+
+            if (response.ok) {
+                messageDiv.textContent = 'Kayıt başarılı! Giriş yapabilirsiniz.';
+                setTimeout(() => showLoginRegister(), 1500);
+            } else {
+                const error = await response.json();
+                messageDiv.textContent = `${error.message || 'Kayıt başarısız'}`;
+            }
+        } catch (error) {
+            messageDiv.textContent = 'Bir hata oluştu';
+        }
+    }
+
+    async function logout() {
+        try {
+            await fetch('/api/auth/logout', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+        } catch (error) {
+            console.error('Logout error:', error);
+        }
+        localStorage.removeItem('authToken');
+        currentUser = null;
+        authToken = null;
+        updateAuthUI(false);
+        showModule('travel');
+    }
+
+    // Blog Functions
+    async function loadBlogPosts() {
+        try {
+            const response = await fetch('/api/blog');
+            if (response.ok) {
+                const posts = await response.json();
+                const container = document.getElementById('postsContainer');
+                container.innerHTML = posts.map(post => `
+                    <div style="background: #2c3e50; padding: 10px; margin-bottom: 8px; border-radius: 3px; cursor: pointer;" onclick="selectBlogPost(${post.id})">
+                        <strong style="color: #f39c12;">${post.title}</strong>
+                        <p style="font-size: 12px; color: #bdc3c7; margin: 5px 0 0 0;">${new Date(post.createdAt).toLocaleDateString('tr-TR')}</p>
+                    </div>
+                `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading blog posts:', error);
+        }
+    }
+
+    async function createBlogPost() {
+        if (!authToken) {
+            alert('Giriş yapmalısınız');
+            return;
+        }
+
+        const title = document.getElementById('postTitle').value;
+        const content = document.getElementById('postContent').value;
+
+        if (!title || !content) {
+            alert('Başlık ve içerik gerekli');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/blog', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ title, content })
+            });
+
+            if (response.ok) {
+                document.getElementById('postTitle').value = '';
+                document.getElementById('postContent').value = '';
+                loadBlogPosts();
+                alert('Yazı yayınlandı!');
+            }
+        } catch (error) {
+            alert('Yazı oluşturlamadı');
+        }
+    }
+
+    // Messaging Functions
+    async function loadMessages() {
+        if (!authToken) {
+            alert('Giriş yapmalısınız');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/messaging/inbox', {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            if (response.ok) {
+                const messages = await response.json();
+                const container = document.getElementById('inboxContainer');
+                container.innerHTML = messages.map(msg => `
+                    <div style="background: #2c3e50; padding: 10px; margin-bottom: 8px; border-radius: 3px;">
+                        <strong style="color: #f39c12;">${msg.subject}</strong>
+                        <p style="font-size: 12px; color: #bdc3c7;">${msg.senderEmail}</p>
+                        <p style="font-size: 12px;">${msg.content.substring(0, 50)}...</p>
+                    </div>
+                `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading messages:', error);
+        }
+    }
+
+    async function sendMessage() {
+        if (!authToken) {
+            alert('Giriş yapmalısınız');
+            return;
+        }
+
+        const recipient = document.getElementById('msgRecipient').value;
+        const subject = document.getElementById('msgSubject').value;
+        const content = document.getElementById('msgContent').value;
+
+        if (!recipient || !subject || !content) {
+            alert('Tüm alanlar gerekli');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/messaging/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ recipientId: recipient, subject, content })
+            });
+
+            if (response.ok) {
+                document.getElementById('msgRecipient').value = '';
+                document.getElementById('msgSubject').value = '';
+                document.getElementById('msgContent').value = '';
+                loadMessages();
+                alert('Mesaj gönderildi!');
+            }
+        } catch (error) {
+            alert('Mesaj gönderilemedi');
+        }
+    }
+
+    // Initialize Map
+    function initMap() {
+        map = new google.maps.Map(document.getElementById('map'), {
+            zoom: 12,
+            center: { lat: 39.5, lng: 35.0 }
+        });
+    }
+
+    // Load countries
+    async function loadCountries() {
+        try {
+            const response = await fetch('/api/countries');
+            const countries = await response.json();
+            const select = document.getElementById('countrySelect');
+            select.length = 1;
+
+            countries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.id;
+                option.textContent = country.name;
+                select.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error loading countries:', error);
+        }
+    }
+
+    // Load cities for selected country
+    async function loadCities() {
+        const countryId = document.getElementById('countrySelect').value;
+        console.log('loadCities called with countryId:', countryId);
+        if (!countryId) {
+            console.warn('No country selected');
+            return;
+        }
+
+        try {
+            const countryResponse = await fetch(`/api/countries/${countryId}`);
+            currentCountry = await countryResponse.json();
+            const url = `/api/cities/all/${countryId}`;
+            console.log('Fetching from:', url);
+            const response = await fetch(url);
+            console.log('Response status:', response.status);
+
+            if (!response.ok) {
+                console.error('API error:', response.status, response.statusText);
+                return;
+            }
+
+            const cities = await response.json();
+            console.log('Cities received:', cities);
+            const select = document.getElementById('citySelect');
+            select.innerHTML = '<option value="">Lütfen bir şehir seçin...</option>';
+
+            cities.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city.id;
+                option.textContent = city.name;
+                select.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error loading cities:', error);
+        }
+    }
+
+    // Load city details, attractions, and hotels
+    async function loadCityDetails() {
+        const cityId = document.getElementById('citySelect').value;
+        console.log('loadCityDetails called with cityId:', cityId);
+        if (!cityId) {
+            console.warn('No city selected');
+            return;
+        }
+
+        try {
+            // Fetch city
+            const cityResponse = await fetch(`/api/cities/${cityId}`);
+            console.log('City response status:', cityResponse.status);
+
+            if (!cityResponse.ok) {
+                console.error('Failed to fetch city:', cityResponse.status);
+                return;
+            }
+
+            currentCity = await cityResponse.json();
+            console.log('City loaded:', currentCity);
+
+            // Show city content
+            document.getElementById('selectionSection').style.display = 'none';
+            document.getElementById('cityContent').style.display = 'block';
+
+            // Update city header
+            document.getElementById('cityName').textContent = currentCity.name;
+            document.getElementById('cityCountry').textContent = currentCountry?.name || 'Belirsiz';
+            document.getElementById('cityHeader').style.backgroundImage = 
+                `url('${currentCity.imageUrl || "https://via.placeholder.com/400x300?text=" + currentCity.name}')`;
+
+            // Load attractions
+            const attractionsResponse = await fetch(`/api/attractions?cityId=${cityId}`);
+            console.log('Attractions response status:', attractionsResponse.status);
+            attractions = await attractionsResponse.json();
+            displayAttractions();
+
+            // Load hotels
+            const hotelsResponse = await fetch(`/api/hotels?cityId=${cityId}`);
+            console.log('Hotels response status:', hotelsResponse.status);
+            hotels = await hotelsResponse.json();
+            displayHotels();
+
+            // Update map
+            updateMap();
+        } catch (error) {
+            console.error('Error loading city details:', error);
+        }
+    }
+
+    // Display attractions
+    function displayAttractions() {
+        const container = document.getElementById('attractionsList');
+        container.innerHTML = '';
+
+        if (attractions.length === 0) {
+            container.innerHTML = '<div class="loading">Hiç attraction bulunamadı</div>';
+            return;
+        }
+
+        attractions.forEach(attraction => {
+            const div = document.createElement('div');
+            div.className = 'scroll-item';
+            div.innerHTML = `
+                <img src="${attraction.imageUrl || 'https://via.placeholder.com/200x120?text=' + attraction.name}" 
+                     class="scroll-item-image" alt="${attraction.name}">
+                <div class="scroll-item-info">
+                    <div class="scroll-item-name">${attraction.name}</div>
+                    <div class="scroll-item-type">${attraction.type || 'Attraction'}</div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // Display hotels
+    function displayHotels() {
+        const container = document.getElementById('hotelsList');
+        container.innerHTML = '';
+
+        if (hotels.length === 0) {
+            container.innerHTML = '<div class="loading">Hiç otel bulunamadı</div>';
+            return;
+        }
+
+        hotels.forEach(hotel => {
+            const div = document.createElement('div');
+            div.className = 'scroll-item';
+            div.innerHTML = `
+                <img src="${hotel.imageUrl || 'https://via.placeholder.com/200x120?text=' + hotel.name}" 
+                     class="scroll-item-image" alt="${hotel.name}">
+                <div class="scroll-item-info">
+                    <div class="scroll-item-name">${hotel.name}</div>
+                    <div class="scroll-item-type">⭐ ${hotel.stars || 0} yıldız</div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // Update map with markers
+    function updateMap() {
+        if (!currentCity) return;
+
+        // Clear existing markers
+        map.setCenter({
+            lat: currentCity.latitude || 39.5,
+            lng: currentCity.longitude || 35.0
+        });
+
+        // Add attraction markers (red)
+        attractions.forEach(attraction => {
+            if (attraction.latitude && attraction.longitude) {
+                new google.maps.Marker({
+                    position: { lat: attraction.latitude, lng: attraction.longitude },
+                    map: map,
+                    title: attraction.name,
+                    icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
+                });
+            }
+        });
+
+        // Add hotel markers (blue)
+        hotels.forEach(hotel => {
+            if (hotel.latitude && hotel.longitude) {
+                new google.maps.Marker({
+                    position: { lat: hotel.latitude, lng: hotel.longitude },
+                    map: map,
+                    title: hotel.name,
+                    icon: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+                });
+            }
+        });
+    }
+
+    // Toggle sidebar
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.style.display = sidebar.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Go to admin panel
+    function goToAdmin() {
+        document.getElementById('selectionSection').style.display = 'none';
+        document.getElementById('cityContent').style.display = 'none';
+        document.getElementById('adminContent').style.display = 'block';
+        loadCountriesForAdmin();
+    }
+
+    // Back to travel
+    function backToTravel() {
+        document.getElementById('adminContent').style.display = 'initial';
+        document.getElementById('selectionSection').style.display = 'initial';
+        document.getElementById('cityContent').style.display = 'initial';
+    }
+
+    // Load countries for admin panel
+    async function loadCountriesForAdmin() {
+        try {
+            const response = await fetch('/api/countries');
+            const countries = await response.json();
+            const select = document.getElementById('countryForCities');
+            select.innerHTML = '<option value="">Ülke Seçin...</option>';
+
+            countries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.id;
+                option.textContent = country.name;
+                select.appendChild(option);
+            });
+
+            const selectAttr = document.getElementById('cityForAttractions');
+            selectAttr.innerHTML = '<option value="">Şehir Seçin...</option>';
+        } catch (error) {
+            console.error('Error loading countries for admin:', error);
+        }
+    }
+
+    // Import Countries
+    async function importCountries() {
+        const status = document.getElementById('adminStatus');
+        status.textContent = 'Ülkeler İçe Aktarılıyor...';
+
+        try {
+            const response = await fetch('/api/admin/import-countries', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const result = await response.json();
+
+            if (response.ok) {
+                status.textContent = `Başarılı! Eklenen: ${result.added}, Atlanan: ${result.skipped}`;
+            } else {
+                status.textContent = `Hata: ${result.message}`;
+            }
+        } catch (error) {
+            console.error('Error importing countries:', error);
+            status.textContent = 'İçe aktarma başarısız oldu';
+        }
+    }
+
+    // Show city import form
+    async function showCityImportForm() {
+        document.getElementById('cityImportForm').style.display = 'block';
+        await loadCountriesForAdmin();
+    }
+
+    // Close city import form
+    function closeCityImportForm() {
+        document.getElementById('cityImportForm').style.display = 'none';
+    }
+
+    // Import Cities one by one
+    async function importCities() {
+        const countryId = document.getElementById('countryForCities').value;
+        if (!countryId) {
+            alert('Lütfen bir ülke seçin');
+            return;
+        }
+
+        const status = document.getElementById('adminStatus');
+        status.textContent = 'Şehirler İçe Aktarılıyor...';
+
+        try {
+            // Get country to get Alpha2Code
+            const countryResponse = await fetch(`/api/countries/${countryId}`);
+            const country = await countryResponse.json();
+
+            const response = await fetch(`/api/admin/import-cities?countryCode=${country.alpha2Code}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const result = await response.json();
+
+            if (response.ok) {
+                status.textContent = `Başarılı! Eklenen: ${result.added}, Atlanan: ${result.skipped}`;
+                closeCityImportForm();
+            } else {
+                status.textContent = `Hata: ${result.message}`;
+            }
+        } catch (error) {
+            console.error('Error importing cities:', error);
+            status.textContent = 'İçe aktarma başarısız oldu';
+        }
+    }
+
+    // Import all cities.
+    async function importAllCities() {
+        const countryListResponse = await fetch('/api/countries');
+        const countryList = await countryListResponse.json();
+
+        const status = document.getElementById('adminStatus');
+        status.textContent = 'Tüm Şehirler İçe Aktarılıyor...';
+
+        try {
+            for (const c of countryList) {
+                const response = await fetch(`/api/admin/import-cities?countryCode=${c.alpha2Code}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    status.textContent = `Başarılı! Eklenen: ${result.added}, Atlanan: ${result.skipped}`;
+                    closeCityImportForm();
+                } else {
+                    status.textContent = `Hata: ${result.message}`;
+                }
+            };
+        } catch (error) {
+            console.error('Error importing cities:', error);
+            status.textContent = 'İçe aktarma başarısız oldu';
+        }
+    }
+
+    // Show attraction import form
+    async function showAttractionImportForm() {
+        document.getElementById('attractionImportForm').style.display = 'block';
+
+        // Load all cities for selection
+        try {
+            const response = await fetch('/api/cities');
+            const cities = await response.json();
+            const select = document.getElementById('cityForAttractions');
+            select.innerHTML = '<option value="">Şehir Seçin...</option>';
+
+            cities.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city.geonameId;
+                option.textContent = city.name;
+                select.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error loading cities for attractions:', error);
+        }
+    }
+
+    // Close attraction import form
+    function closeAttractionImportForm() {
+        document.getElementById('attractionImportForm').style.display = 'none';
+    }
+
+    // Import Attractions
+    async function importAttractions() {
+        const cityId = document.getElementById('cityForAttractions').value;
+        if (!cityId) {
+            alert('Lütfen bir şehir seçin');
+            return;
+        }
+
+        const status = document.getElementById('adminStatus');
+        status.textContent = 'Seçenekler İçe Aktarılıyor...';
+
+        try {
+            const response = await fetch(`/api/admin/import-attractions?cityId=${cityId}&limit=20`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const result = await response.json();
+
+            if (response.ok) {
+                status.textContent = `Başarılı! Eklenen: ${result.added}, Atlanan: ${result.skipped}`;
+                closeAttractionImportForm();
+            } else {
+                status.textContent = `Hata: ${result.message}`;
+            }
+        } catch (error) {
+            console.error('Error importing attractions:', error);
+            status.textContent = 'İçe aktarma başarısız oldu';
+        }
+    }
+
+    // Convert currency
+    async function convertCurrency() {
+        const amount = document.getElementById('currencyAmount').value;
+        const from = document.getElementById('currencyFrom').value;
+        const to = document.getElementById('currencyTo').value;
+
+        /*try { TODO
+            const response = await fetch(`/api/externalservices/currency/convert?amount=${amount}&from=${from}&to=${to}`);
+            const data = await response.json();
+            document.getElementById('currencyResult').textContent = 
+                `${amount} ${from} = ${data} ${to}`;
+        } catch (error) {
+            console.error('Error converting currency:', error);
+            document.getElementById('currencyResult').textContent = 'Çevrim başarısız';
+        }*/
+
+        fetch(`https://api.frankfurter.dev/v1/latest?base=${from}&symbols=${to}`)
+            .then((resp) => resp.json())
+            .then((data) => {
+                const convertedAmount = (amount * data.rates[to]).toFixed(2);
+                document.getElementById('currencyResult').textContent = 
+                   `${amount} ${from} = ${convertedAmount} ${to}`;
+                // alert(`${amount} ${from} = ${convertedAmount} ${to}`);
+            });
+    }
+
+    function backToInitial() {
+        showModule('travel');
+        backToTravel();
+    }
+
+    // Safe event listener
+    const travelLink = document.getElementById('travelLink');
+    if (travelLink) {
+        travelLink.addEventListener('click', function(event) {
+            event.preventDefault();
+            backToInitial();
+        });
+    }
+
+    // Initialize on page load
+    window.addEventListener('load', () => {
+        initMap();
+        loadCountries();
+    });
+</script>

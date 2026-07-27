@@ -7,8 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Services\Integrations\CountryServiceREST.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PeregriNation.DataAccess\PeregriNation.DataAccess.csproj" />
-    <ProjectReference Include="..\PeregriNation.DTO\PeregriNation.DTO.csproj" />
     <ProjectReference Include="..\PeregriNation.Entities\PeregriNation.Entities.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "PeregriNation.Web": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "http://localhost:59405",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:59404;http://localhost:59405"
+    }
+  }
+}
