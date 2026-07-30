@@ -349,7 +349,7 @@
             </div>
 
             <!-- Admin & Hide Sidebar -->
-            <button class="admin-btn" onclick="goToAdmin()">Admin Panel</button>
+            <button class="admin-btn" onclick="showModule('admin')">Admin Panel</button>
             <button class="hide-sidebar-btn" onclick="toggleSidebar()">📥 Barı Gizle</button>
         </div>
     </div>
@@ -461,16 +461,30 @@
                         İptal
                     </button>
                 </div>
+
+                <div id="hotelImportForm" style="display: none; background: #ecf0f1; padding: 15px; border-radius: 5px; margin-top: 15px;">
+                    <label style="font-weight: bold; color: #2c3e50;">Şehir Seç (Seçenekleri İçe Aktar):</label>
+                    <select id="cityForAttractions" style="width: 100%; padding: 8px; margin-top: 8px; margin-bottom: 8px; border: 1px solid #bdc3c7; border-radius: 3px;">
+                        <option value="">Şehir Seçin...</option>
+                    </select>
+                    <button onclick="importHotels()" style="width: 100%; padding: 8px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold; margin-bottom: 8px;">
+                        Seçenekleri İçe Aktar
+                    </button>
+                    <button onclick="closeHotelImportForm()" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">
+                        İptal
+                    </button>
+                </div>
             </div>
 
             <!-- LOGIN MODULE -->
             <div id="loginContent" style="display: none;">
                 <div style="background: #34495e; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
                     <h3 style="margin: 0 0 15px 0; color: #f39c12;">Giriş Yap</h3>
-                    <form style="display: flex; flex-direction: column; gap: 10px
+                    <form style="display: flex; flex-direction: column; gap: 10px;">
                         <input type="email" id="loginEmail" placeholder="E-posta" style="padding: 8px; border: none; border-radius: 3px;">
                         <input type="password" id="loginPassword" placeholder="Şifre" style="padding: 8px; border: none; border-radius: 3px;">
-                        <button type="button" onclick="loginUser()" style="width: 100%; padding: 10px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">Kayıt Ol</button>
+                        <button type="button" onclick="loginUser()" style="width: 100%; padding: 10px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">Giriş Yap</button>
+                        <button type="button" onclick="showRegister()" style="width: 100%; padding: 10px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">Kayıt Ol</button>
                         <button type="button" onclick="showModule('travel')" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">Geri Dön</button>
                     </form>
                     <div id="registerMessage" style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 3px; min-height: 20px; font-size: 12px;"></div>
@@ -488,7 +502,6 @@
                         <button type="button" onclick="registerUser()" style="width: 100%; padding: 10px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">Kayıt Ol</button>
                         <button type="button" onclick="showModule('travel')" style="width: 100%; padding: 8px; background: #95a5a6; color: white; border: none; border-radius: 3px; cursor: pointer;">Geri Dön</button>
                     </form>
-                    <div id="registerMessage" style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 3px; min-height: 20px; font-size: 12px;"></div>
                 </div>
             </div>
 
@@ -619,6 +632,7 @@
         document.getElementById('selectionSection').style.display = moduleName === 'travel' ? 'block' : 'none';
         document.getElementById('cityContent').style.display = moduleName === 'travel' ? 'block' : 'none';
         document.getElementById('adminContent').style.display = moduleName === 'admin' ? 'block' : 'none';
+        document.getElementById('loginContent').style.display = moduleName === 'login' ? 'block' : 'none';
         document.getElementById('registerContent').style.display = moduleName === 'register' ? 'block' : 'none';
         document.getElementById('blogContent').style.display = moduleName === 'blog' ? 'block' : 'none';
         document.getElementById('messagingContent').style.display = moduleName === 'messaging' ? 'block' : 'none';
@@ -628,13 +642,11 @@
     }
 
     function showLoginRegister() {
-        showModule('register');
+        showModule('login');
     }
 
-    function goToAdmin() {
-        document.getElementById('selectionSection').style.display = 'none';
-        document.getElementById('cityContent').style.display = 'none';
-        document.getElementById('adminContent').style.display = 'block';
+    function showRegister() {
+        showModule('register');
     }
 
     function backToTravel() {
@@ -1198,6 +1210,10 @@
         document.getElementById('attractionImportForm').style.display = 'none';
     }
 
+    function closeHotelImportForm() {
+        document.getElementById('hotelImportForm').style.display = 'none';
+    }
+
     // Import Attractions
     async function importAttractions() {
         const cityId = document.getElementById('cityForAttractions').value;
@@ -1210,7 +1226,7 @@
         status.textContent = 'Seçenekler İçe Aktarılıyor...';
 
         try {
-            const response = await fetch(`/api/admin/import-attractions?cityId=${cityId}&limit=20`, {
+            const response = await fetch(`/api/admin/import-attractions?cityId=${cityId}&limit=5`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' }
             });
@@ -1256,7 +1272,7 @@
 
     function backToInitial() {
         showModule('travel');
-        backToTravel();
+
     }
 
     // Safe event listener

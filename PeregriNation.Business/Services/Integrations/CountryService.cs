@@ -11,6 +11,7 @@ public interface ICountryService
     Task<Country?> GetCountryByNameAsync(string countryName);
     Task<List<Country>?> GetAllCountriesAsync();
     Task<Country?> GetCountryByAlpha2CodeAsync(string alpha2Code);
+    Task<City?> GetCityByNameAsync (string cityName, string countryAlpha2Code);
     Task<List<City>?> GetAllCountryCitiesAsync(string countryAlpha2Code); 
 
 }
@@ -85,11 +86,7 @@ public class CountryService : ICountryService
             }
 
             var json = await response.Content.ReadAsStringAsync();
-            var country = JsonSerializer.Deserialize<Country>(json, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-                WriteIndented = true
-            });
+            var country = JsonSerializer.Deserialize<Country>(json);
 
             /*
             var data = JsonDocument.Parse(json);
@@ -125,11 +122,7 @@ public class CountryService : ICountryService
             }
 
             var json = await response.Content.ReadAsStringAsync();
-            var country = JsonSerializer.Deserialize<Country>(json, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-                WriteIndented = true
-            });
+            var country = JsonSerializer.Deserialize<Country>(json);
 
             /*
             var data = JsonDocument.Parse(json);
@@ -165,11 +158,7 @@ public class CountryService : ICountryService
             }
 
             var json = await response.Content.ReadAsStringAsync();
-            var country = JsonSerializer.Deserialize<Country>(json, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-                WriteIndented = true
-            });
+            var country = JsonSerializer.Deserialize<Country>(json);
 
             /*
             var data = JsonDocument.Parse(json);
@@ -190,26 +179,49 @@ public class CountryService : ICountryService
         }
     }
     
+    public async Task<City?> GetCityByNameAsync (string cityName, string countryAlpha2Code)
+    {
+        try
+        {
+            var url = $"{baseUrl}/cities?q={cityName}&country={countryAlpha2Code}&limit=1";
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var response = await _httpClient.GetAsync(url, cts.Token);
+            _logger.LogWarning($"returned url {url}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning($"Rest Countries API GetCityByNameAsync returned {response.StatusCode}");
+                return null;
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            var city = JsonSerializer.Deserialize<List<City>>(json) ?? new List<City>();
+
+            return city[0];
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"Error fetching single city: {ex.Message}");
+            return null;
+        }
+    }
+
     public async Task<List<City>?> GetAllCountryCitiesAsync (string countryAlpha2Code)
     {
         try
         {
-            var url = $"{baseUrl}/cities?country={countryAlpha2Code}";
+            var url = $"{baseUrl}/cities?q=&country={countryAlpha2Code}&limit=300";
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             var response = await _httpClient.GetAsync(url, cts.Token);
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning($"Rest Countries API returned {response.StatusCode}");
+                _logger.LogWarning($"Rest Countries API GetAllCountryCitiesAsync returned {response.StatusCode}");
                 return null;
             }
 
             var json = await response.Content.ReadAsStringAsync();
-            var cities = JsonSerializer.Deserialize<List<City>>(json, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-                WriteIndented = true
-            }) ?? new List<City>();
+            var cities = JsonSerializer.Deserialize<List<City>>(json) ?? new List<City>();
 
             /*
             var data = JsonDocument.Parse(json);

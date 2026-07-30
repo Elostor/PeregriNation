@@ -21,19 +21,22 @@ public class AdminController : ControllerBase
     private readonly IWikipediaService _wikipediaService;
     private readonly ApplicationDbContext _context;
     private readonly ILogger<AdminController> _logger;
+    private readonly ICityNameService _cityNameService;
 
     public AdminController(
         ICountryService countryService,
         IAttractionService attractionService,
         IWikipediaService wikipediaService,
         ApplicationDbContext context,
-        ILogger<AdminController> logger)
+        ILogger<AdminController> logger,
+        ICityNameService cityNameService)
     {
         _countryService = countryService;
         _attractionService = attractionService;
         _wikipediaService = wikipediaService;   
         _context = context;
         _logger = logger;
+        _cityNameService = cityNameService;
     }
 
     /// Import all countries from Countries.dev API to database
@@ -117,34 +120,50 @@ public class AdminController : ControllerBase
             if (string.IsNullOrWhiteSpace(countryCode) || countryCode.Length != 2)
                 return BadRequest("Valid country code required (e.g., TR)");
 
+            var country = await _context.Countries
+                .FirstOrDefaultAsync(c => c.Alpha2Code == countryCode);
+
+            if (country == null)
+                return BadRequest($"No country found with code {countryCode}");
+
+            var countryInnerId = country.Id;
+
             _logger.LogInformation($"Started importing cities for country: {countryCode}");
 
-            var cities = await _countryService.GetAllCountryCitiesAsync(countryCode);
+            var stateNames = await _cityNameService.GetAllStateNamesAsync(countryCode);
 
-            if (cities == null || cities.Count == 0)
+            if (stateNames == null || stateNames.Count == 0)
                 return BadRequest($"No cities found for country code: {countryCode}");
 
             var existingCities = _context.Cities.ToList();
             int addedCount = 0;
             int skippedCount = 0;
 
-            foreach (var city in cities)
+            foreach (var stateName in stateNames)
             {
                 // Duplicate check
                 var exists = existingCities.Any(c => 
-                    c.GeonameId == city.GeonameId);
+                    c.Name == stateName);
 
                 if (exists)
                 {
                     skippedCount++;
                     continue;
                 }
-                
+
+                if(addedCount + skippedCount == 5)
+                {
+                    break;
+                }
+
+                await Task.Delay(1000);
+                var city = _countryService.GetCityByNameAsync(stateName, country.Alpha2Code).Result;
+
                 var (description, imageUrl) = await _wikipediaService.GetCitySummaryAsync(city.Name);
 
                 var dbCity = new City
                 {
-                    CountryId = countryId,
+                    CountryId = countryInnerId,
                     GeonameId = city.GeonameId,
                     Name = city.Name,
                     CountryAlpha2Code = city.CountryAlpha2Code,
@@ -157,6 +176,7 @@ public class AdminController : ControllerBase
                     ImageUrl = imageUrl
                 };
 
+                _context.Cities.Add(dbCity);
                 addedCount++;
             }
 
@@ -169,7 +189,7 @@ public class AdminController : ControllerBase
                 message = $"Cities imported successfully for {countryCode}",
                 added = addedCount,
                 skipped = skippedCount,
-                total = cities.Count
+                total = addedCount + skippedCount
             });
         }
         catch (Exception ex)
@@ -180,41 +200,48 @@ public class AdminController : ControllerBase
     }
 
 
-    /// Import attractions for a specific city from OpenTripMap API. cityId is the GeonameId of the city. limit is the maximum num of attractions to import
+    /// Import attractions for a specific city from OpenTripMap API. limit is the maximum num of attractions to import
     [HttpPost("import-attractions")]
-    public async Task<ActionResult> ImportAttractions([FromQuery] int? cityId, [FromQuery] int limit = 50)
+    public async Task<ActionResult> ImportAttractions([FromQuery] int? cityId, [FromQuery] int limit)
     {
         try
         {
             if (cityId == null)
                 return BadRequest("City ID (GeonameId) is required");
 
-            _logger.LogInformation($"Started importing attractions for city: {cityId}");
+            _logger.LogWarning($"Started importing attractions for city: {cityId}");
 
             // Get city from database
-            var city = _context.Cities.FirstOrDefault(c => c.Id == cityId);
+            var city = _context.Cities.FirstOrDefault(c => c.GeonameId == cityId);
             if (city == null)
-                return NotFound($"City with GeonameId {cityId} not found");
+            {
+                _logger.LogWarning($"City with Id {cityId} not found");
+                return NotFound($"City with Id {cityId} not found");
+                
+            }
+                
 
             // Fetch attractions from OpenTripMap
-            var attractions = await _attractionService.GetAttractionsByCityAsync(
+            var attractionXids = await _attractionService.GetAttractionsByCityAsync(
                 city.Latitude, 
                 city.Longitude, 
                 limit);
 
-            if (attractions == null || attractions.Count == 0)
+            if (attractionXids == null || attractionXids.Count == 0)
                 return BadRequest($"No attractions found for city: {city.Name}");
 
             var existingAttractions = _context.Attractions.ToList();
             int addedCount = 0;
             int skippedCount = 0;
 
-            foreach (var attraction in attractions)
+            foreach (var attractionXid in attractionXids)
             {
                 // Duplicate check: check by name and city
                 var exists = existingAttractions.Any(a => 
-                    a.Name.ToLower() == attraction.Name.ToLower() && 
+                    a.XId == attractionXid && 
                     a.CityId == city.Id);
+
+                _logger.LogWarning($"Working on Xid: {attractionXid}");
 
                 if (exists)
                 {
@@ -222,6 +249,7 @@ public class AdminController : ControllerBase
                     continue;
                 }
 
+                var attraction = await _attractionService.GetAttractionDetailsAsync(attractionXid);
                 attraction.CityId = city.Id;
                 _context.Attractions.Add(attraction);
                 addedCount++;
@@ -237,7 +265,7 @@ public class AdminController : ControllerBase
                 city = city.Name,
                 added = addedCount,
                 skipped = skippedCount,
-                total = attractions.Count
+                total = addedCount + skippedCount
             });
         }
         catch (Exception ex)

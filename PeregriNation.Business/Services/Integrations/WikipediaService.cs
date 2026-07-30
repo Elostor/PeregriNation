@@ -30,7 +30,7 @@ public class WikipediaService : IWikipediaService
     {
         try
         {
-            var url = $"https://en.wikipedia.org/w/api.php?" +
+            var url = $"https://tr.wikipedia.org/w/api.php?" +
                 $"action=query&titles={Uri.EscapeDataString(cityName)}&" +
                 $"prop=extracts|pageimages&" +$"exintro=true&" +
                 $"explaintext=true&" +
@@ -49,7 +49,7 @@ public class WikipediaService : IWikipediaService
             var pages = data.RootElement.GetProperty("query").GetProperty("pages");
 
             var description = pages.EnumerateObject().First().Value.GetProperty("extract").GetString();
-            var imageUrl = pages.EnumerateObject().First().Value.GetProperty("original").GetProperty("source").GetString();
+            var imageUrl = pages.EnumerateObject().First().Value.TryGetProperty("original", out var original) ? original.GetProperty("source").GetString() : null;
 
 
             return (description, imageUrl);

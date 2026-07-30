@@ -99,10 +99,12 @@ builder.Services.AddHttpClient<ICurrencyService, FrankfurterCurrencyService>();
 builder.Services.AddHttpClient<ICountryService, CountryService>();
 builder.Services.AddHttpClient<IAttractionService, OpenTripMapAttractionService>();
 builder.Services.AddHttpClient<IWikipediaService, WikipediaService>();
+builder.Services.AddHttpClient<ICityNameService, CityNameService>();
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.PropertyNameCaseInsensitive = true;
+    options.SerializerOptions.WriteIndented = true;
 });
 
 IConfiguration configuration = builder.Configuration;

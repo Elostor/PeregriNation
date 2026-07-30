@@ -1,7 +1,8 @@
-using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using PeregriNation.Entities;
+using System.Globalization;
+using System.Text.Json;
 
 namespace PeregriNation.Business;
 
@@ -9,7 +10,7 @@ namespace PeregriNation.Business;
 /// Service for fetching attractions from OpenTripMap API
 public interface IAttractionService
 {
-    Task<List<Attraction>?> GetAttractionsByCityAsync(double? latitude, double? longitude, int limit = 50);
+    Task<List<string?>?> GetAttractionsByCityAsync(double? latitude, double? longitude, int limit = 50);
     Task<Attraction?> GetAttractionDetailsAsync(string xid);
 }
 
@@ -19,6 +20,7 @@ public class OpenTripMapAttractionService : IAttractionService
     private readonly ILogger<OpenTripMapAttractionService> _logger;
     private const string BaseUrl = "https://api.opentripmap.com/0.1/en";
     private readonly string _apiKey;
+    private static string _types = "&kinds=amusements%2Ccultural%2Chistoric%2Cnatural"; // Check https://dev.opentripmap.org/catalog for more categories.
 
     public OpenTripMapAttractionService(HttpClient httpClient, ILogger<OpenTripMapAttractionService> logger, IConfiguration configuration)
     {
@@ -28,7 +30,7 @@ public class OpenTripMapAttractionService : IAttractionService
     }
 
     /// Get attractions by coordinates (city latitude/longitude)
-    public async Task<List<Attraction>?> GetAttractionsByCityAsync(double? latitude, double? longitude, int limit = 50)
+    public async Task<List<string?>?> GetAttractionsByCityAsync(double? latitude, double? longitude, int limit = 50)
     {
         try
         {
@@ -46,7 +48,7 @@ public class OpenTripMapAttractionService : IAttractionService
 
             // Build search parameters - search radius in meters (default 5km)
             var radius = 5000; // 5 km
-            var url = $"{BaseUrl}/places/en/radius?lon={longitude}&lat={latitude}&radius={radius}&limit={limit}&apikey={_apiKey}";
+            var url = $"{BaseUrl}/places/radius?lon={longitude.Value.ToString(CultureInfo.InvariantCulture)}&lat={latitude.Value.ToString(CultureInfo.InvariantCulture)}&radius={radius}{_types}&format=json&limit={limit}&apikey={_apiKey}";
 
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             var response = await _httpClient.GetAsync(url, cts.Token);
@@ -58,15 +60,59 @@ public class OpenTripMapAttractionService : IAttractionService
             }
 
             var json = await response.Content.ReadAsStringAsync();
-            var data = JsonDocument.Parse(json);
-            var attractions = new List<Attraction>();
+            var data = JsonDocument.Parse(json).RootElement;
+            
+            List<string?>? attractions = data
+                .EnumerateArray()
+                .Select(a => a.GetProperty("xid").GetString())
+                .ToList();
 
-            foreach (var element in data.RootElement.GetProperty("features").EnumerateArray())
+            _logger.LogInformation($"Found {attractions.Count} attractions at coordinates ({latitude}, {longitude})");
+            return attractions;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"Error fetching attractions from OpenTripMap: {ex.Message}");
+            return null;
+        }
+    }
+
+    public async Task<List<string?>?> GetHotelsByCityAsync(double? latitude, double? longitude, int limit)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(_apiKey))
             {
-                var attraction = ParseAttraction(element);
-                if (attraction != null)
-                    attractions.Add(attraction);
+                _logger.LogWarning("OpenTripMap API key not configured");
+                return null;
             }
+
+            if (latitude == null || longitude == null)
+            {
+                _logger.LogWarning("Latitude or Longitude is null");
+                return null;
+            }
+
+            // Build search parameters - search radius in meters (default 5km)
+            var radius = 5000; // 5 km
+            var url = $"{BaseUrl}/places/radius?lon={longitude}&lat={latitude}&radius={radius}&kinds=amusements%2Ccultural%2Chistoric%2Cnatural&limit={limit}&apikey={_apiKey}";
+
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            var response = await _httpClient.GetAsync(url, cts.Token);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning($"OpenTripMap API returned {response.StatusCode}");
+                return null;
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            var data = JsonDocument.Parse(json).RootElement;
+
+            List<string?>? attractions = data
+                .EnumerateArray()
+                .Select(a => a.GetProperty("features").GetProperty("properties").TryGetProperty("xid", out var xid) ? xid.GetString() : null)
+                .ToList();
 
             _logger.LogInformation($"Found {attractions.Count} attractions at coordinates ({latitude}, {longitude})");
             return attractions;
@@ -86,7 +132,7 @@ public class OpenTripMapAttractionService : IAttractionService
             if (string.IsNullOrEmpty(_apiKey))
                 return null;
 
-            var url = $"{BaseUrl}/en/places/xid/{xid}?apikey={_apiKey}";
+            var url = $"{BaseUrl}/places/xid/{xid}?apikey={_apiKey}";
 
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             var response = await _httpClient.GetAsync(url, cts.Token);
